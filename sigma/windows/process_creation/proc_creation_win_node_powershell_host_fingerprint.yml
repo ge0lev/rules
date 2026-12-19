@@ -1,0 +1,37 @@
+title: Node.js Agent Fingerprinting Host Through PowerShell
+id: c6a48fbb-42d9-47ff-acb6-01f7d557b3e8
+status: experimental
+description: |
+    Detects node.exe spawning a non-interactive PowerShell that reads the Windows MachineGuid or queries
+    Win32_ComputerSystem. ChainScript runs these two commands to build the agent fingerprint
+    (stable ID and domain membership) before registering with the C2.
+references:
+    - https://www.threathunter.ai/blog/azure30-nodejs-backdoor-trojanized-msi-clickfix/
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.discovery
+    - attack.t1082
+    - attack.t1016
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_proc:
+        ParentImage|endswith: '\node.exe'
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+    selection_args:
+        CommandLine|contains|all:
+            - '-NoProfile'
+            - '-NonInteractive'
+            - 'Bypass'
+    selection_query:
+        CommandLine|contains:
+            - 'Cryptography'
+            - 'Win32_ComputerSystem'
+    condition: all of selection_*
+falsepositives:
+    - Node.js based management tools that collect host information
+level: medium

@@ -1,0 +1,30 @@
+title: Msiexec With Non-ASCII Character In Switch
+id: 2458c144-6675-4716-9986-f2b732f8d298
+status: experimental
+description: |
+    Detects msiexec started with a non-ASCII character inside a switch, such as the Unicode modifier
+    letters used in -pᵃcᵏagᵉ, which msiexec still accepts as /package. Used by a ClickFix lure
+    to bypass detections that look for the literal /package switch.
+references:
+    - https://blackpointcyber.com/blog/chainscript-tracing-a-nodejs-rat-across-the-blockchain/
+    - https://www.threathunter.ai/blog/azure30-nodejs-backdoor-trojanized-msi-clickfix/
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.execution
+    - attack.t1204.004
+    - attack.stealth
+    - attack.t1218.007
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_img:
+        - Image|endswith: '\msiexec.exe'
+        - OriginalFileName: 'msiexec.exe'
+    selection_switch:
+        CommandLine|re: '\s[-/][^\s"]*[^\x00-\x7F]'
+    condition: all of selection_*
+falsepositives:
+    - Unknown. File paths with non-ASCII characters are not matched, as only characters inside a switch are inspected.
+level: high

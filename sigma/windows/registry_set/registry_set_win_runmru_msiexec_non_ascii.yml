@@ -1,0 +1,29 @@
+title: ClickFix Msiexec Command Stored In RunMRU With Non-ASCII Characters
+id: 6c3f57d2-0d71-4e30-b357-a69cc16acbe1
+status: experimental
+description: |
+    Detects an msiexec command line saved to the RunMRU key (typed or pasted into the Win+R dialog)
+    that contains non-ASCII characters. This is the ClickFix delivery of ChainScript, and the entry stays
+    in the registry even if the process event is missed.
+references:
+    - https://blackpointcyber.com/blog/chainscript-tracing-a-nodejs-rat-across-the-blockchain/
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.execution
+    - attack.t1204.004
+    - attack.stealth
+    - attack.t1218.007
+logsource:
+    category: registry_set
+    product: windows
+detection:
+    selection_key:
+        TargetObject|contains: '\Explorer\RunMRU\'
+        Details|contains: 'msiexec'
+    selection_nonascii:
+        Details|re: '[^\x00-\x7F]'
+    condition: all of selection_*
+falsepositives:
+    - Unknown
+level: high

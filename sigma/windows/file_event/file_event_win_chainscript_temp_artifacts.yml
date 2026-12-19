@@ -1,0 +1,29 @@
+title: ChainScript Temporary Script Artifacts
+id: b2274d62-37e7-4a0b-afc4-9b922284dbeb
+status: experimental
+description: |
+    Detects the creation of wa-kill-*.cmd (cleanup script created by the kill command) or
+    wra-form-keylogger-*.ps1 (form keylogger) in a Temp folder. Both artifacts are left by the ChainScript agent.
+references:
+    - https://github.com/Justice-Hammer/threat-hunting-detections/blob/main/30-research/RES-0007%20-%20ComponentTask33%20MSI%20Loader%20with%20On-Chain%20C2%20Discovery.md
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.stealth
+    - attack.t1070.004
+    - attack.collection
+    - attack.t1056
+logsource:
+    category: file_event
+    product: windows
+detection:
+    selection_kill:
+        TargetFilename|contains: '\Temp\wa-kill-'
+        TargetFilename|endswith: '.cmd'
+    selection_keylogger:
+        TargetFilename|contains: '\Temp\wra-form-keylogger-'
+        TargetFilename|endswith: '.ps1'
+    condition: 1 of selection_*
+falsepositives:
+    - Unknown
+level: high

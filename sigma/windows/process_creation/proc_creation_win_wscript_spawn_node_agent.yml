@@ -1,0 +1,32 @@
+title: Wscript Launching Hidden Node.js Agent From User Profile
+id: 473ebb2d-ff36-422b-a47d-73eb4475825a
+status: experimental
+description: |
+    Detects wscript.exe starting a bundled node.exe, either with the launch.js --task arguments used by
+    the ChainScript launcher, or from a user profile folder. Covers the Run key autostart and the
+    MSI custom action launcher.
+references:
+    - https://github.com/Justice-Hammer/threat-hunting-detections/blob/main/30-research/RES-0007%20-%20ComponentTask33%20MSI%20Loader%20with%20On-Chain%20C2%20Discovery.md
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.execution
+    - attack.t1059.007
+    - attack.t1547.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_proc:
+        ParentImage|endswith: '\wscript.exe'
+        Image|endswith: '\node.exe'
+    selection_launcher:
+        CommandLine|contains|all:
+            - 'launch.js'
+            - '--task'
+    selection_profile:
+        Image|contains: '\AppData\'
+    condition: selection_proc and (selection_launcher or selection_profile)
+falsepositives:
+    - Legitimate scripts that start a portable Node.js from the user profile through wscript.exe
+level: high

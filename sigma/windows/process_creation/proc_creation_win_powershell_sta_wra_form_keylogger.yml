@@ -1,0 +1,28 @@
+title: ChainScript Form Keylogger PowerShell Script
+id: a6ecf2d6-c1e0-4838-8291-039b6c26dbfd
+status: experimental
+description: |
+    Detects powershell.exe running the wra-form-keylogger script dropped by the ChainScript agent. The
+    script reads the contents of text fields through UI Automation, which requires the -Sta switch.
+references:
+    - https://ge0lev.github.io/
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.collection
+    - attack.t1056
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection:
+        Image|endswith:
+            - '\powershell.exe'
+            - '\pwsh.exe'
+        CommandLine|contains|all:
+            - '-Sta'
+            - 'wra-form-keylogger-'
+    condition: selection
+falsepositives:
+    - Unknown
+level: high

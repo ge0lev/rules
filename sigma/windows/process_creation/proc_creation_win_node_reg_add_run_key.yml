@@ -1,0 +1,31 @@
+title: Node.js Writing Autostart Run Key Through Reg.exe
+id: de2b5977-20e2-4bde-acdd-96daa9745122
+status: experimental
+description: |
+    Detects node.exe spawning reg.exe to add a value under the Run or StartupApproved\Run keys.
+    ChainScript persists this way (a wscript.exe //B launcher in the Run key, plus a StartupApproved entry
+    marking it as enabled).
+references:
+    - https://www.threathunter.ai/blog/azure30-nodejs-backdoor-trojanized-msi-clickfix/
+author: ge0lev
+date: 2026-12-02
+tags:
+    - attack.persistence
+    - attack.t1547.001
+logsource:
+    category: process_creation
+    product: windows
+detection:
+    selection_proc:
+        ParentImage|endswith: '\node.exe'
+        Image|endswith: '\reg.exe'
+    selection_add:
+        CommandLine|contains: ' add '
+    selection_key:
+        CommandLine|contains:
+            - '\CurrentVersion\Run'
+            - '\StartupApproved\Run'
+    condition: all of selection_*
+falsepositives:
+    - Node.js based installers or developer tooling that register an autostart entry
+level: medium
